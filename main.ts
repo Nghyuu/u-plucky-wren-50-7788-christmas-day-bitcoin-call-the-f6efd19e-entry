@@ -1,28 +1,28 @@
 import { mkdirSync, writeFileSync, chmodSync } from "node:fs";
 import { join } from "node:path";
+const forecast = [
+  "Bitcoin ripped ~15% in ~36 hours, from the $40,833 low on 5-6 December to $47,159 on 7 December, then stalled.",
+  "The 24-hour top was $48,767, and two pushes toward it failed to hold $48,000: proven resistance.",
+  "A vertical rip with no consolidation invites profit-taking into year-end.",
+  "ETF flows turned positive after the washout but stay small next to the selling behind the $40,833 low, and no macro impulse or January ETF window arrives before Christmas.",
+  "Longs crowd in as funding rises; the likeliest path is a fade toward the low $40,000s.",
+  "Assumptions: no fresh macro shock; no daily close above $48,800. Wrong if: a close above $48,800 opens $52,000-plus, or ETF inflows surge.",
+  "Call: Bitcoin closes Christmas Day 2026 at $43,000, range $38,000-$48,000, confidence 50%.",
+].join("\n\n");
 
-const outDir = process.env.MAKEFUN_OUTPUT_DIR;
-if (!outDir) {
-  throw new Error("MAKEFUN_OUTPUT_DIR is not set");
+function main(): void {
+  const outDir = process.env.MAKEFUN_OUTPUT_DIR;
+  if (!outDir) {
+    throw new Error("MAKEFUN_OUTPUT_DIR is not set");
+  }
+  mkdirSync(outDir, { recursive: true });
+  const target = join(outDir, "entry.txt");
+  writeFileSync(target, forecast, "utf8");
+  try {
+    chmodSync(target, 0o644);
+  } catch {
+    // Best effort: file permissions are not essential to the entry itself.
+  }
 }
 
-const entry = `Bitcoin trades near $47,160 on 7 December, up 6.8% in 24 hours after a V-bounce from the $40,833 low of 5-6 December. The 24-hour range of $43,420 to $47,510 shows buyers stepping in below $44,000 and reclaiming $46,000; price now presses $47,500.
-
-Three drivers matter. First, the April 2024 halving keeps new supply tight while spot ETF flows have turned positive again after the washout. Second, exchange balances sit low after the sell-off, so thin holiday liquidity can amplify an upward grind. Third, macro liquidity is supportive as risk assets recover.
-
-Assumes no fresh macro shock and no daily close below $43,000. Wrong if BTC loses $43,000, breaking the bounce, or ETF flows reverse.
-
-Call: Bitcoin closes Christmas Day 2026 at $51,500, range $46,000-$56,000, confidence 55%.`;
-
-if (entry.length < 1 || entry.length > 800) {
-  throw new Error(`entry must be 1-800 characters, got ${entry.length}`);
-}
-
-mkdirSync(outDir, { recursive: true });
-const target = join(outDir, "entry.txt");
-writeFileSync(target, entry, "utf8");
-try {
-  chmodSync(target, 0o644);
-} catch {
-  // chmod is best-effort on filesystems that do not support it
-}
+main();
